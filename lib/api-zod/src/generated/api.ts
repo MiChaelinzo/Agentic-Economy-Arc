@@ -14,3 +14,99 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List monetized API products
+ */
+export const ListPaymentProductsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  track: zod.string(),
+  unit: zod.string(),
+  priceUsd: zod.number(),
+  providerCostUsd: zod.number(),
+  description: zod.string(),
+});
+export const ListPaymentProductsResponse = zod.array(
+  ListPaymentProductsResponseItem,
+);
+
+/**
+ * @summary List recent Arc USDC settlement events
+ */
+export const ListTransactionsResponseItem = zod.object({
+  id: zod.string(),
+  productId: zod.string(),
+  productName: zod.string(),
+  buyerAgent: zod.string(),
+  sellerAgent: zod.string(),
+  amountUsd: zod.number(),
+  providerCostUsd: zod.number(),
+  marginUsd: zod.number(),
+  chain: zod.string(),
+  token: zod.string(),
+  txHash: zod.string(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListTransactionsResponse = zod.array(ListTransactionsResponseItem);
+
+/**
+ * @summary Execute one payable API action
+ */
+export const CreateTransactionBody = zod.object({
+  productId: zod.string(),
+  buyerAgent: zod.string(),
+});
+
+/**
+ * @summary Generate a 50 plus transaction demo run
+ */
+export const createDemoRunBodyCountMin = 50;
+export const createDemoRunBodyCountMax = 250;
+
+export const CreateDemoRunBody = zod.object({
+  count: zod
+    .number()
+    .min(createDemoRunBodyCountMin)
+    .max(createDemoRunBodyCountMax)
+    .optional(),
+});
+
+/**
+ * @summary Get demo summary metrics
+ */
+export const GetNanopaymentSummaryResponse = zod.object({
+  totalTransactions: zod.number(),
+  totalVolumeUsd: zod.number(),
+  totalMarginUsd: zod.number(),
+  averagePriceUsd: zod.number(),
+  demoMeetsHackathonFloor: zod.boolean(),
+  lowestPriceUsd: zod.number(),
+  highestPriceUsd: zod.number(),
+  transactionsByProduct: zod.array(
+    zod.object({
+      productId: zod.string(),
+      productName: zod.string(),
+      count: zod.number(),
+      volumeUsd: zod.number(),
+      marginUsd: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get margin and gas-cost comparison
+ */
+export const GetEconomicsResponse = zod.object({
+  model: zod.string(),
+  perActionPriceCapUsd: zod.number(),
+  traditionalGasCostUsd: zod.number(),
+  nanopaymentGasCostUsd: zod.number(),
+  averageRevenueUsd: zod.number(),
+  averageProviderCostUsd: zod.number(),
+  averageMarginWithNanopaymentsUsd: zod.number(),
+  averageMarginWithTraditionalGasUsd: zod.number(),
+  explanation: zod.string(),
+  submissionFeedback: zod.array(zod.string()),
+});

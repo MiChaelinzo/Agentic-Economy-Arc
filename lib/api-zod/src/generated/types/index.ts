@@ -6,4 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createDemoRunRequest";
+export * from "./createTransactionRequest";
+export * from "./demoRun";
+export * from "./economicsReport";
 export * from "./healthStatus";
+export * from "./nanopaymentSummary";
+export * from "./paymentProduct";
+export * from "./productMetric";
+export * from "./transaction";

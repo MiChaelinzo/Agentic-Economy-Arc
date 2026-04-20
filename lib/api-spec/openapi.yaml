@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: nanopayments
+    description: Arc USDC nanopayment demo operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,93 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /nanopayments/products:
+    get:
+      operationId: listPaymentProducts
+      tags: [nanopayments]
+      summary: List monetized API products
+      responses:
+        "200":
+          description: Monetized API products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentProduct"
+  /nanopayments/transactions:
+    get:
+      operationId: listTransactions
+      tags: [nanopayments]
+      summary: List recent Arc USDC settlement events
+      responses:
+        "200":
+          description: Settlement event list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [nanopayments]
+      summary: Execute one payable API action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTransactionRequest"
+      responses:
+        "201":
+          description: Created settlement event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /nanopayments/demo-run:
+    post:
+      operationId: createDemoRun
+      tags: [nanopayments]
+      summary: Generate a 50 plus transaction demo run
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDemoRunRequest"
+      responses:
+        "201":
+          description: Demo run with transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoRun"
+  /nanopayments/summary:
+    get:
+      operationId: getNanopaymentSummary
+      tags: [nanopayments]
+      summary: Get demo summary metrics
+      responses:
+        "200":
+          description: Nanopayment summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NanopaymentSummary"
+  /nanopayments/economics:
+    get:
+      operationId: getEconomics
+      tags: [nanopayments]
+      summary: Get margin and gas-cost comparison
+      responses:
+        "200":
+          description: Economics comparison
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EconomicsReport"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +122,192 @@ components:
           type: string
       required:
         - status
-
+    PaymentProduct:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        track:
+          type: string
+        unit:
+          type: string
+        priceUsd:
+          type: number
+        providerCostUsd:
+          type: number
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - track
+        - unit
+        - priceUsd
+        - providerCostUsd
+        - description
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        productName:
+          type: string
+        buyerAgent:
+          type: string
+        sellerAgent:
+          type: string
+        amountUsd:
+          type: number
+        providerCostUsd:
+          type: number
+        marginUsd:
+          type: number
+        chain:
+          type: string
+        token:
+          type: string
+        txHash:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - productId
+        - productName
+        - buyerAgent
+        - sellerAgent
+        - amountUsd
+        - providerCostUsd
+        - marginUsd
+        - chain
+        - token
+        - txHash
+        - status
+        - createdAt
+    CreateTransactionRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+        buyerAgent:
+          type: string
+      required:
+        - productId
+        - buyerAgent
+    CreateDemoRunRequest:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 50
+          maximum: 250
+    DemoRun:
+      type: object
+      properties:
+        runId:
+          type: string
+        requestedCount:
+          type: integer
+        createdCount:
+          type: integer
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+      required:
+        - runId
+        - requestedCount
+        - createdCount
+        - transactions
+    NanopaymentSummary:
+      type: object
+      properties:
+        totalTransactions:
+          type: integer
+        totalVolumeUsd:
+          type: number
+        totalMarginUsd:
+          type: number
+        averagePriceUsd:
+          type: number
+        demoMeetsHackathonFloor:
+          type: boolean
+        lowestPriceUsd:
+          type: number
+        highestPriceUsd:
+          type: number
+        transactionsByProduct:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductMetric"
+      required:
+        - totalTransactions
+        - totalVolumeUsd
+        - totalMarginUsd
+        - averagePriceUsd
+        - demoMeetsHackathonFloor
+        - lowestPriceUsd
+        - highestPriceUsd
+        - transactionsByProduct
+    ProductMetric:
+      type: object
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        count:
+          type: integer
+        volumeUsd:
+          type: number
+        marginUsd:
+          type: number
+      required:
+        - productId
+        - productName
+        - count
+        - volumeUsd
+        - marginUsd
+    EconomicsReport:
+      type: object
+      properties:
+        model:
+          type: string
+        perActionPriceCapUsd:
+          type: number
+        traditionalGasCostUsd:
+          type: number
+        nanopaymentGasCostUsd:
+          type: number
+        averageRevenueUsd:
+          type: number
+        averageProviderCostUsd:
+          type: number
+        averageMarginWithNanopaymentsUsd:
+          type: number
+        averageMarginWithTraditionalGasUsd:
+          type: number
+        explanation:
+          type: string
+        submissionFeedback:
+          type: array
+          items:
+            type: string
+      required:
+        - model
+        - perActionPriceCapUsd
+        - traditionalGasCostUsd
+        - nanopaymentGasCostUsd
+        - averageRevenueUsd
+        - averageProviderCostUsd
+        - averageMarginWithNanopaymentsUsd
+        - averageMarginWithTraditionalGasUsd
+        - explanation
+        - submissionFeedback

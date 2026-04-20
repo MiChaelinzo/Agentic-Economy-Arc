@@ -8,3 +8,81 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface PaymentProduct {
+  id: string;
+  name: string;
+  track: string;
+  unit: string;
+  priceUsd: number;
+  providerCostUsd: number;
+  description: string;
+}
+
+export interface Transaction {
+  id: string;
+  productId: string;
+  productName: string;
+  buyerAgent: string;
+  sellerAgent: string;
+  amountUsd: number;
+  providerCostUsd: number;
+  marginUsd: number;
+  chain: string;
+  token: string;
+  txHash: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface CreateTransactionRequest {
+  productId: string;
+  buyerAgent: string;
+}
+
+export interface CreateDemoRunRequest {
+  /**
+   * @minimum 50
+   * @maximum 250
+   */
+  count?: number;
+}
+
+export interface DemoRun {
+  runId: string;
+  requestedCount: number;
+  createdCount: number;
+  transactions: Transaction[];
+}
+
+export interface ProductMetric {
+  productId: string;
+  productName: string;
+  count: number;
+  volumeUsd: number;
+  marginUsd: number;
+}
+
+export interface NanopaymentSummary {
+  totalTransactions: number;
+  totalVolumeUsd: number;
+  totalMarginUsd: number;
+  averagePriceUsd: number;
+  demoMeetsHackathonFloor: boolean;
+  lowestPriceUsd: number;
+  highestPriceUsd: number;
+  transactionsByProduct: ProductMetric[];
+}
+
+export interface EconomicsReport {
+  model: string;
+  perActionPriceCapUsd: number;
+  traditionalGasCostUsd: number;
+  nanopaymentGasCostUsd: number;
+  averageRevenueUsd: number;
+  averageProviderCostUsd: number;
+  averageMarginWithNanopaymentsUsd: number;
+  averageMarginWithTraditionalGasUsd: number;
+  explanation: string;
+  submissionFeedback: string[];
+}

@@ -5,18 +5,30 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateDemoRunRequest,
+  CreateTransactionRequest,
+  DemoRun,
+  EconomicsReport,
+  HealthStatus,
+  NanopaymentSummary,
+  PaymentProduct,
+  Transaction,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +104,478 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List monetized API products
+ */
+export const getListPaymentProductsUrl = () => {
+  return `/api/nanopayments/products`;
+};
+
+export const listPaymentProducts = async (
+  options?: RequestInit,
+): Promise<PaymentProduct[]> => {
+  return customFetch<PaymentProduct[]>(getListPaymentProductsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListPaymentProductsQueryKey = () => {
+  return [`/api/nanopayments/products`] as const;
+};
+
+export const getListPaymentProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPaymentProducts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPaymentProducts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPaymentProductsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPaymentProducts>>
+  > = ({ signal }) => listPaymentProducts({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPaymentProducts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListPaymentProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPaymentProducts>>
+>;
+export type ListPaymentProductsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List monetized API products
+ */
+
+export function useListPaymentProducts<
+  TData = Awaited<ReturnType<typeof listPaymentProducts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPaymentProducts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListPaymentProductsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List recent Arc USDC settlement events
+ */
+export const getListTransactionsUrl = () => {
+  return `/api/nanopayments/transactions`;
+};
+
+export const listTransactions = async (
+  options?: RequestInit,
+): Promise<Transaction[]> => {
+  return customFetch<Transaction[]>(getListTransactionsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTransactionsQueryKey = () => {
+  return [`/api/nanopayments/transactions`] as const;
+};
+
+export const getListTransactionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTransactions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTransactions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTransactionsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTransactions>>
+  > = ({ signal }) => listTransactions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTransactions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTransactionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTransactions>>
+>;
+export type ListTransactionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List recent Arc USDC settlement events
+ */
+
+export function useListTransactions<
+  TData = Awaited<ReturnType<typeof listTransactions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTransactions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTransactionsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Execute one payable API action
+ */
+export const getCreateTransactionUrl = () => {
+  return `/api/nanopayments/transactions`;
+};
+
+export const createTransaction = async (
+  createTransactionRequest: CreateTransactionRequest,
+  options?: RequestInit,
+): Promise<Transaction> => {
+  return customFetch<Transaction>(getCreateTransactionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTransactionRequest),
+  });
+};
+
+export const getCreateTransactionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTransaction>>,
+    TError,
+    { data: BodyType<CreateTransactionRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTransaction>>,
+  TError,
+  { data: BodyType<CreateTransactionRequest> },
+  TContext
+> => {
+  const mutationKey = ["createTransaction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTransaction>>,
+    { data: BodyType<CreateTransactionRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createTransaction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTransactionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTransaction>>
+>;
+export type CreateTransactionMutationBody = BodyType<CreateTransactionRequest>;
+export type CreateTransactionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Execute one payable API action
+ */
+export const useCreateTransaction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTransaction>>,
+    TError,
+    { data: BodyType<CreateTransactionRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTransaction>>,
+  TError,
+  { data: BodyType<CreateTransactionRequest> },
+  TContext
+> => {
+  return useMutation(getCreateTransactionMutationOptions(options));
+};
+
+/**
+ * @summary Generate a 50 plus transaction demo run
+ */
+export const getCreateDemoRunUrl = () => {
+  return `/api/nanopayments/demo-run`;
+};
+
+export const createDemoRun = async (
+  createDemoRunRequest?: CreateDemoRunRequest,
+  options?: RequestInit,
+): Promise<DemoRun> => {
+  return customFetch<DemoRun>(getCreateDemoRunUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createDemoRunRequest),
+  });
+};
+
+export const getCreateDemoRunMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createDemoRun>>,
+    TError,
+    { data: BodyType<CreateDemoRunRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createDemoRun>>,
+  TError,
+  { data: BodyType<CreateDemoRunRequest> },
+  TContext
+> => {
+  const mutationKey = ["createDemoRun"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createDemoRun>>,
+    { data: BodyType<CreateDemoRunRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createDemoRun(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateDemoRunMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createDemoRun>>
+>;
+export type CreateDemoRunMutationBody = BodyType<CreateDemoRunRequest>;
+export type CreateDemoRunMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate a 50 plus transaction demo run
+ */
+export const useCreateDemoRun = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createDemoRun>>,
+    TError,
+    { data: BodyType<CreateDemoRunRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createDemoRun>>,
+  TError,
+  { data: BodyType<CreateDemoRunRequest> },
+  TContext
+> => {
+  return useMutation(getCreateDemoRunMutationOptions(options));
+};
+
+/**
+ * @summary Get demo summary metrics
+ */
+export const getGetNanopaymentSummaryUrl = () => {
+  return `/api/nanopayments/summary`;
+};
+
+export const getNanopaymentSummary = async (
+  options?: RequestInit,
+): Promise<NanopaymentSummary> => {
+  return customFetch<NanopaymentSummary>(getGetNanopaymentSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNanopaymentSummaryQueryKey = () => {
+  return [`/api/nanopayments/summary`] as const;
+};
+
+export const getGetNanopaymentSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNanopaymentSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNanopaymentSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNanopaymentSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getNanopaymentSummary>>
+  > = ({ signal }) => getNanopaymentSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNanopaymentSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNanopaymentSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNanopaymentSummary>>
+>;
+export type GetNanopaymentSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get demo summary metrics
+ */
+
+export function useGetNanopaymentSummary<
+  TData = Awaited<ReturnType<typeof getNanopaymentSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNanopaymentSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNanopaymentSummaryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get margin and gas-cost comparison
+ */
+export const getGetEconomicsUrl = () => {
+  return `/api/nanopayments/economics`;
+};
+
+export const getEconomics = async (
+  options?: RequestInit,
+): Promise<EconomicsReport> => {
+  return customFetch<EconomicsReport>(getGetEconomicsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetEconomicsQueryKey = () => {
+  return [`/api/nanopayments/economics`] as const;
+};
+
+export const getGetEconomicsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEconomics>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetEconomicsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getEconomics>>> = ({
+    signal,
+  }) => getEconomics({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomics>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetEconomicsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEconomics>>
+>;
+export type GetEconomicsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get margin and gas-cost comparison
+ */
+
+export function useGetEconomics<
+  TData = Awaited<ReturnType<typeof getEconomics>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEconomics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetEconomicsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
