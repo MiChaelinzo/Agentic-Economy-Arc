@@ -47,6 +47,9 @@ export const ListTransactionsResponseItem = zod.object({
   token: zod.string(),
   txHash: zod.string(),
   status: zod.string(),
+  paymentStandard: zod.string(),
+  facilitator: zod.string(),
+  walletRoute: zod.string(),
   createdAt: zod.coerce.date(),
 });
 export const ListTransactionsResponse = zod.array(ListTransactionsResponseItem);
@@ -109,4 +112,23 @@ export const GetEconomicsResponse = zod.object({
   averageMarginWithTraditionalGasUsd: zod.number(),
   explanation: zod.string(),
   submissionFeedback: zod.array(zod.string()),
+});
+
+/**
+ * @summary Get hackathon submission proof packet
+ */
+export const GetSubmissionPackResponse = zod.object({
+  projectName: zod.string(),
+  alignedTracks: zod.array(zod.string()),
+  requiredTechnology: zod.array(zod.string()),
+  proofChecklist: zod.array(
+    zod.object({
+      label: zod.string(),
+      status: zod.string(),
+      evidence: zod.string(),
+    }),
+  ),
+  demoNarrative: zod.string(),
+  integrationPlan: zod.array(zod.string()),
+  generatedAt: zod.coerce.date(),
 });

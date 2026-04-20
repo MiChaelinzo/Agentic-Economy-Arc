@@ -19,5 +19,8 @@ export interface Transaction {
   token: string;
   txHash: string;
   status: string;
+  paymentStandard: string;
+  facilitator: string;
+  walletRoute: string;
   createdAt: Date;
 }

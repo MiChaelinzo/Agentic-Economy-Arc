@@ -14,4 +14,6 @@ export * from "./healthStatus";
 export * from "./nanopaymentSummary";
 export * from "./paymentProduct";
 export * from "./productMetric";
+export * from "./proofChecklistItem";
+export * from "./submissionPack";
 export * from "./transaction";

@@ -113,6 +113,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EconomicsReport"
+  /nanopayments/submission-pack:
+    get:
+      operationId: getSubmissionPack
+      tags: [nanopayments]
+      summary: Get hackathon submission proof packet
+      responses:
+        "200":
+          description: Submission proof packet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionPack"
 components:
   schemas:
     HealthStatus:
@@ -174,6 +186,12 @@ components:
           type: string
         status:
           type: string
+        paymentStandard:
+          type: string
+        facilitator:
+          type: string
+        walletRoute:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -190,6 +208,9 @@ components:
         - token
         - txHash
         - status
+        - paymentStandard
+        - facilitator
+        - walletRoute
         - createdAt
     CreateTransactionRequest:
       type: object
@@ -311,3 +332,50 @@ components:
         - averageMarginWithTraditionalGasUsd
         - explanation
         - submissionFeedback
+    SubmissionPack:
+      type: object
+      properties:
+        projectName:
+          type: string
+        alignedTracks:
+          type: array
+          items:
+            type: string
+        requiredTechnology:
+          type: array
+          items:
+            type: string
+        proofChecklist:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProofChecklistItem"
+        demoNarrative:
+          type: string
+        integrationPlan:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - projectName
+        - alignedTracks
+        - requiredTechnology
+        - proofChecklist
+        - demoNarrative
+        - integrationPlan
+        - generatedAt
+    ProofChecklistItem:
+      type: object
+      properties:
+        label:
+          type: string
+        status:
+          type: string
+        evidence:
+          type: string
+      required:
+        - label
+        - status
+        - evidence

@@ -5,11 +5,13 @@ import {
   useListTransactions, 
   useGetNanopaymentSummary, 
   useGetEconomics,
+  useGetSubmissionPack,
   useCreateTransaction,
   useCreateDemoRun,
   getListTransactionsQueryKey,
   getGetNanopaymentSummaryQueryKey,
-  getGetEconomicsQueryKey
+  getGetEconomicsQueryKey,
+  getGetSubmissionPackQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -19,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { Activity, Zap, Server, ShieldCheck, Cpu, Play, DollarSign, BarChart3 } from "lucide-react";
+import { Activity, Zap, Server, ShieldCheck, Cpu, Play, DollarSign, BarChart3, Clipboard, Download, FileJson, WalletCards } from "lucide-react";
 import { format } from "date-fns";
 
 export default function Home() {
@@ -31,6 +33,7 @@ export default function Home() {
   const { data: transactions, isLoading: transactionsLoading } = useListTransactions();
   const { data: summary, isLoading: summaryLoading } = useGetNanopaymentSummary();
   const { data: economics, isLoading: economicsLoading } = useGetEconomics();
+  const { data: submissionPack, isLoading: submissionLoading } = useGetSubmissionPack();
 
   const createTx = useCreateTransaction();
   const createDemo = useCreateDemoRun();
@@ -39,6 +42,7 @@ export default function Home() {
     queryClient.invalidateQueries({ queryKey: getListTransactionsQueryKey() });
     queryClient.invalidateQueries({ queryKey: getGetNanopaymentSummaryQueryKey() });
     queryClient.invalidateQueries({ queryKey: getGetEconomicsQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getGetSubmissionPackQueryKey() });
   };
 
   const handleExecuteAction = (productId: string, productName: string) => {
@@ -91,6 +95,41 @@ export default function Home() {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
   };
 
+  const buildSubmissionJson = () => {
+    return JSON.stringify(
+      {
+        ...submissionPack,
+        metrics: summary,
+        economics,
+        latestSettlementSample: transactions?.slice(0, 10)
+      },
+      null,
+      2
+    );
+  };
+
+  const handleCopySubmission = async () => {
+    if (!submissionPack) return;
+    await navigator.clipboard.writeText(buildSubmissionJson());
+    toast({
+      title: "Submission Pack Copied",
+      description: "Copied judge-ready proof JSON to your clipboard.",
+    });
+  };
+
+  const handleDownloadSubmission = () => {
+    if (!submissionPack) return;
+    const blob = new Blob([buildSubmissionJson()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "arc-nanopayments-submission-pack.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -115,6 +154,10 @@ export default function Home() {
             <Button onClick={handleGenerateDemo} disabled={createDemo.isPending} className="bg-primary text-primary-foreground hover:bg-primary/90">
               {createDemo.isPending ? <Activity className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
               Run Demo Workload
+            </Button>
+            <Button onClick={handleDownloadSubmission} disabled={!submissionPack} variant="outline" className="border-primary/40">
+              <Download className="h-4 w-4 mr-2" />
+              Export Proof
             </Button>
           </div>
         </div>
@@ -255,6 +298,60 @@ export default function Home() {
               </CardContent>
             </Card>
 
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileJson className="h-5 w-5 text-primary" />
+                  Hackathon Submission Pack
+                </CardTitle>
+                <CardDescription>
+                  Judge-ready proof that connects track alignment, transaction frequency, Circle/x402 readiness, and margin evidence.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {submissionLoading ? (
+                  <Skeleton className="h-36 w-full" />
+                ) : (
+                  <div className="space-y-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {submissionPack?.proofChecklist.map((item) => (
+                        <div key={item.label} className="rounded-lg border border-border bg-background/50 p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-sm">{item.label}</span>
+                            <Badge variant="outline" className={item.status === "pass" ? "text-green-400 border-green-500/30 bg-green-500/10" : "text-yellow-300 border-yellow-500/30 bg-yellow-500/10"}>
+                              {item.status}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2">{item.evidence}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/50 p-4">
+                      <h4 className="font-semibold flex items-center gap-2 mb-2">
+                        <WalletCards className="h-4 w-4 text-primary" />
+                        Integration Plan
+                      </h4>
+                      <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                        {submissionPack?.integrationPlan.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Button onClick={handleCopySubmission} disabled={!submissionPack} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                        <Clipboard className="h-4 w-4 mr-2" />
+                        Copy Proof JSON
+                      </Button>
+                      <Button onClick={handleDownloadSubmission} disabled={!submissionPack} variant="outline">
+                        <Download className="h-4 w-4 mr-2" />
+                        Download JSON
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Settlement Feed */}
             <div>
               <h2 className="text-xl font-semibold flex items-center gap-2 border-b border-border pb-2 mb-4">
@@ -267,7 +364,8 @@ export default function Home() {
                       <TableRow className="border-border">
                         <TableHead>Time</TableHead>
                         <TableHead>Product</TableHead>
-                        <TableHead>Action</TableHead>
+                        <TableHead>Rail</TableHead>
+                        <TableHead>Hash</TableHead>
                         <TableHead className="text-right">Amount</TableHead>
                         <TableHead className="text-right">Margin</TableHead>
                         <TableHead>Status</TableHead>
@@ -280,6 +378,7 @@ export default function Home() {
                             <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                             <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                             <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                             <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
                             <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
                             <TableCell><Skeleton className="h-4 w-16" /></TableCell>
@@ -287,7 +386,7 @@ export default function Home() {
                         ))
                       ) : transactions?.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                          <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                             No transactions yet. Run the demo workload or execute an action.
                           </TableCell>
                         </TableRow>
@@ -298,7 +397,8 @@ export default function Home() {
                               {format(new Date(tx.createdAt), 'HH:mm:ss.SSS')}
                             </TableCell>
                             <TableCell className="font-medium">{tx.productName}</TableCell>
-                            <TableCell className="text-xs font-mono text-muted-foreground">{tx.id.substring(0,8)}...</TableCell>
+                            <TableCell className="text-xs text-muted-foreground">{tx.paymentStandard}</TableCell>
+                            <TableCell className="text-xs font-mono text-muted-foreground">{tx.txHash.substring(0,10)}...</TableCell>
                             <TableCell className="text-right font-mono text-primary">{formatUsd(tx.amountUsd)}</TableCell>
                             <TableCell className="text-right font-mono text-green-400">{formatUsd(tx.marginUsd)}</TableCell>
                             <TableCell>

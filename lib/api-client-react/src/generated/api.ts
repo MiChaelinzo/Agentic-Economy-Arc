@@ -24,6 +24,7 @@ import type {
   HealthStatus,
   NanopaymentSummary,
   PaymentProduct,
+  SubmissionPack,
   Transaction,
 } from "./api.schemas";
 
@@ -576,6 +577,81 @@ export function useGetEconomics<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetEconomicsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get hackathon submission proof packet
+ */
+export const getGetSubmissionPackUrl = () => {
+  return `/api/nanopayments/submission-pack`;
+};
+
+export const getSubmissionPack = async (
+  options?: RequestInit,
+): Promise<SubmissionPack> => {
+  return customFetch<SubmissionPack>(getGetSubmissionPackUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSubmissionPackQueryKey = () => {
+  return [`/api/nanopayments/submission-pack`] as const;
+};
+
+export const getGetSubmissionPackQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSubmissionPack>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSubmissionPack>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSubmissionPackQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSubmissionPack>>
+  > = ({ signal }) => getSubmissionPack({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSubmissionPack>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSubmissionPackQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSubmissionPack>>
+>;
+export type GetSubmissionPackQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get hackathon submission proof packet
+ */
+
+export function useGetSubmissionPack<
+  TData = Awaited<ReturnType<typeof getSubmissionPack>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSubmissionPack>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSubmissionPackQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
