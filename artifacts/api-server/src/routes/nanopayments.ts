@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import {
+  CreateAgentLoopBody,
   CreateDemoRunBody,
   CreateTransactionBody,
   GetEconomicsResponse,
@@ -93,6 +94,13 @@ const buyerAgents = [
 ];
 
 const sellerAgent = "ArcPay Gateway Agent";
+const loopAgents = [
+  "Scout Alpha",
+  "Verifier Beta",
+  "Market Maker Gamma",
+  "Compute Broker Delta",
+  "Content Oracle Epsilon",
+];
 
 let sequence = 0;
 
@@ -107,6 +115,7 @@ const buildTransaction = (
   product: PaymentProduct,
   buyerAgent: string,
   offsetMinutes = 0,
+  sellerAgentName = sellerAgent,
 ): Transaction => {
   sequence += 1;
   const id = `settle_${sequence.toString().padStart(5, "0")}`;
@@ -117,7 +126,7 @@ const buildTransaction = (
     productId: product.id,
     productName: product.name,
     buyerAgent,
-    sellerAgent,
+    sellerAgent: sellerAgentName,
     amountUsd,
     providerCostUsd,
     marginUsd: roundUsd(amountUsd - providerCostUsd - 0.00004),
@@ -215,6 +224,45 @@ router.post("/nanopayments/demo-run", (req, res) => {
     requestedCount,
     createdCount: created.length,
     transactions: created,
+  });
+});
+
+router.post("/nanopayments/agent-loop", (req, res) => {
+  const body = CreateAgentLoopBody.parse(req.body ?? {});
+  const rounds = body.rounds ?? 24;
+  const created = Array.from({ length: rounds }, (_, index) => {
+    const buyerAgent = loopAgents[index % loopAgents.length];
+    const sellerAgentName = loopAgents[(index + 1) % loopAgents.length];
+    const product =
+      products[(index + 2) % products.length] ?? products[0];
+    return buildTransaction(
+      product,
+      buyerAgent,
+      (rounds - index) / 30,
+      sellerAgentName,
+    );
+  });
+  const newestFirst = [...created].reverse();
+  const totalVolumeUsd = roundUsd(
+    created.reduce((sum, tx) => sum + tx.amountUsd, 0),
+  );
+  const netMarginUsd = roundUsd(
+    created.reduce((sum, tx) => sum + tx.marginUsd, 0),
+  );
+  const paymentsPerMinute = roundUsd(rounds / 2);
+
+  transactions = [...newestFirst, ...transactions].slice(0, 500);
+
+  res.status(201).json({
+    loopId: `loop_${Date.now().toString(36)}`,
+    rounds,
+    agents: loopAgents,
+    transactions: newestFirst,
+    totalVolumeUsd,
+    netMarginUsd,
+    paymentsPerMinute,
+    narrative:
+      "Five autonomous agents routed paid API calls through each other without batching. Every step settled as an independent sub-cent USDC action, proving the loop can sustain machine-to-machine commerce while preserving positive unit margin.",
   });
 });
 

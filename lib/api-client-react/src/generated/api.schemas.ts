@@ -51,11 +51,30 @@ export interface CreateDemoRunRequest {
   count?: number;
 }
 
+export interface CreateAgentLoopRequest {
+  /**
+   * @minimum 8
+   * @maximum 80
+   */
+  rounds?: number;
+}
+
 export interface DemoRun {
   runId: string;
   requestedCount: number;
   createdCount: number;
   transactions: Transaction[];
+}
+
+export interface AgentLoopRun {
+  loopId: string;
+  rounds: number;
+  agents: string[];
+  transactions: Transaction[];
+  totalVolumeUsd: number;
+  netMarginUsd: number;
+  paymentsPerMinute: number;
+  narrative: string;
 }
 
 export interface ProductMetric {

@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { 
   useHealthCheck, 
   useListPaymentProducts, 
@@ -6,6 +6,7 @@ import {
   useGetNanopaymentSummary, 
   useGetEconomics,
   useGetSubmissionPack,
+  useCreateAgentLoop,
   useCreateTransaction,
   useCreateDemoRun,
   getListTransactionsQueryKey,
@@ -34,7 +35,17 @@ export default function Home() {
   const { data: summary, isLoading: summaryLoading } = useGetNanopaymentSummary();
   const { data: economics, isLoading: economicsLoading } = useGetEconomics();
   const { data: submissionPack, isLoading: submissionLoading } = useGetSubmissionPack();
+  const [lastLoop, setLastLoop] = useState<{
+    loopId: string;
+    rounds: number;
+    agents: string[];
+    totalVolumeUsd: number;
+    netMarginUsd: number;
+    paymentsPerMinute: number;
+    narrative: string;
+  } | null>(null);
 
+  const createLoop = useCreateAgentLoop();
   const createTx = useCreateTransaction();
   const createDemo = useCreateDemoRun();
 
@@ -81,6 +92,29 @@ export default function Home() {
         onError: (err: any) => {
           toast({
             title: "Demo Run Failed",
+            description: err?.message || "An error occurred",
+            variant: "destructive"
+          });
+        }
+      }
+    );
+  };
+
+  const handleRunAgentLoop = () => {
+    createLoop.mutate(
+      { data: { rounds: 24 } },
+      {
+        onSuccess: (data) => {
+          setLastLoop(data);
+          toast({
+            title: "Agent Loop Settled",
+            description: `${data.rounds} autonomous payments cleared at ${data.paymentsPerMinute}/min.`,
+          });
+          invalidateData();
+        },
+        onError: (err: any) => {
+          toast({
+            title: "Agent Loop Failed",
             description: err?.message || "An error occurred",
             variant: "destructive"
           });
@@ -155,12 +189,66 @@ export default function Home() {
               {createDemo.isPending ? <Activity className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
               Run Demo Workload
             </Button>
+            <Button onClick={handleRunAgentLoop} disabled={createLoop.isPending} variant="outline" className="border-green-500/40 text-green-300">
+              {createLoop.isPending ? <Activity className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+              Run Agent Loop
+            </Button>
             <Button onClick={handleDownloadSubmission} disabled={!submissionPack} variant="outline" className="border-primary/40">
               <Download className="h-4 w-4 mr-2" />
               Export Proof
             </Button>
           </div>
         </div>
+
+        <Card className="border-green-500/30 bg-gradient-to-r from-green-500/10 via-primary/5 to-transparent">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-green-400" />
+              Autonomous Agent Payment Loop
+            </CardTitle>
+            <CardDescription>
+              A one-click machine-to-machine commerce simulation where agents buy, sell, verify, and settle independently.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="rounded-lg border border-border bg-background/50 p-4">
+                <div className="text-xs text-muted-foreground mb-1">Latest Loop</div>
+                <div className="font-mono text-lg">{lastLoop?.loopId ?? "not run yet"}</div>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-4">
+                <div className="text-xs text-muted-foreground mb-1">Autonomous Payments</div>
+                <div className="font-mono text-lg">{lastLoop?.rounds ?? 24}</div>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-4">
+                <div className="text-xs text-muted-foreground mb-1">Loop Velocity</div>
+                <div className="font-mono text-lg text-primary">{lastLoop ? `${lastLoop.paymentsPerMinute}/min` : "ready"}</div>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-4">
+                <div className="text-xs text-muted-foreground mb-1">Net Loop Margin</div>
+                <div className="font-mono text-lg text-green-400">{lastLoop ? formatUsd(lastLoop.netMarginUsd) : "$0.00"}</div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+              <p className="text-sm text-muted-foreground max-w-3xl">
+                {lastLoop?.narrative ?? "Run the loop to generate a fresh burst of autonomous agent-to-agent settlement events and push them into the live feed."}
+              </p>
+              <Button onClick={handleRunAgentLoop} disabled={createLoop.isPending} className="bg-green-500 text-black hover:bg-green-400">
+                {createLoop.isPending ? <Activity className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
+                Settle 24 Agent Payments
+              </Button>
+            </div>
+            {lastLoop?.agents && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {lastLoop.agents.map((agent) => (
+                  <Badge key={agent} variant="outline" className="border-green-500/30 bg-green-500/10 text-green-300">
+                    {agent}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Top Summary Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

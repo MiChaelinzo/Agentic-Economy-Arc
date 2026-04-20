@@ -89,6 +89,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DemoRun"
+  /nanopayments/agent-loop:
+    post:
+      operationId: createAgentLoop
+      tags: [nanopayments]
+      summary: Run an autonomous agent to agent payment loop
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentLoopRequest"
+      responses:
+        "201":
+          description: Agent payment loop result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentLoopRun"
   /nanopayments/summary:
     get:
       operationId: getNanopaymentSummary
@@ -229,6 +247,13 @@ components:
           type: integer
           minimum: 50
           maximum: 250
+    CreateAgentLoopRequest:
+      type: object
+      properties:
+        rounds:
+          type: integer
+          minimum: 8
+          maximum: 80
     DemoRun:
       type: object
       properties:
@@ -247,6 +272,38 @@ components:
         - requestedCount
         - createdCount
         - transactions
+    AgentLoopRun:
+      type: object
+      properties:
+        loopId:
+          type: string
+        rounds:
+          type: integer
+        agents:
+          type: array
+          items:
+            type: string
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        totalVolumeUsd:
+          type: number
+        netMarginUsd:
+          type: number
+        paymentsPerMinute:
+          type: number
+        narrative:
+          type: string
+      required:
+        - loopId
+        - rounds
+        - agents
+        - transactions
+        - totalVolumeUsd
+        - netMarginUsd
+        - paymentsPerMinute
+        - narrative
     NanopaymentSummary:
       type: object
       properties:

@@ -20,7 +20,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 - **API Server** (`artifacts/api-server`, preview path `/api`): Shared Express backend.
 - **Canvas** (`artifacts/mockup-sandbox`, preview path `/__mockup`): Design/mockup workspace.
-- **Arc Nanopayments Demo** (`artifacts/arc-nanopayments-demo`, preview path `/`): React/Vite hackathon demo for Arc USDC nanopayments with sub-cent products, 50+ settlement events, transaction feed, margin/gas-cost economics, and an exportable hackathon submission proof pack.
+- **Arc Nanopayments Demo** (`artifacts/arc-nanopayments-demo`, preview path `/`): React/Vite hackathon demo for Arc USDC nanopayments with sub-cent products, 50+ settlement events, transaction feed, margin/gas-cost economics, an autonomous agent payment-loop simulator, and an exportable hackathon submission proof pack.
 
 ## Key Commands
 
@@ -36,6 +36,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - OpenAPI contract for the demo lives in `lib/api-spec/openapi.yaml`; run codegen after contract changes.
 - The demo currently uses deterministic in-memory Arc Testnet-style USDC settlement events so the product can be previewed without Circle/Arc credentials. No Replit integration for Circle was available in this environment.
 - Transactions include x402-compatible metadata, Circle facilitator/wallet-route labels, and Arc-style transaction hashes to make the live integration path explicit.
+- The `/api/nanopayments/agent-loop` endpoint runs a multi-agent payment loop, creates new settlement events, and returns loop velocity, volume, margin, agents, and narrative.
 - The `/api/nanopayments/submission-pack` endpoint returns judge-ready JSON covering track alignment, required technologies, proof checklist, demo narrative, and integration plan. The frontend exposes Copy/Download controls for this proof pack.
 - To make the submission fully onchain, replace the transaction creation internals with Circle Wallets/Nanopayments/x402 calls and store returned Arc transaction hashes.
 

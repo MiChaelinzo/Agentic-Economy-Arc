@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./agentLoopRun";
+export * from "./createAgentLoopRequest";
 export * from "./createDemoRunRequest";
 export * from "./createTransactionRequest";
 export * from "./demoRun";

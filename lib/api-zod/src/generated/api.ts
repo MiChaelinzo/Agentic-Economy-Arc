@@ -77,6 +77,20 @@ export const CreateDemoRunBody = zod.object({
 });
 
 /**
+ * @summary Run an autonomous agent to agent payment loop
+ */
+export const createAgentLoopBodyRoundsMin = 8;
+export const createAgentLoopBodyRoundsMax = 80;
+
+export const CreateAgentLoopBody = zod.object({
+  rounds: zod
+    .number()
+    .min(createAgentLoopBodyRoundsMin)
+    .max(createAgentLoopBodyRoundsMax)
+    .optional(),
+});
+
+/**
  * @summary Get demo summary metrics
  */
 export const GetNanopaymentSummaryResponse = zod.object({

@@ -17,6 +17,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AgentLoopRun,
+  CreateAgentLoopRequest,
   CreateDemoRunRequest,
   CreateTransactionRequest,
   DemoRun,
@@ -433,6 +435,92 @@ export const useCreateDemoRun = <
   TContext
 > => {
   return useMutation(getCreateDemoRunMutationOptions(options));
+};
+
+/**
+ * @summary Run an autonomous agent to agent payment loop
+ */
+export const getCreateAgentLoopUrl = () => {
+  return `/api/nanopayments/agent-loop`;
+};
+
+export const createAgentLoop = async (
+  createAgentLoopRequest?: CreateAgentLoopRequest,
+  options?: RequestInit,
+): Promise<AgentLoopRun> => {
+  return customFetch<AgentLoopRun>(getCreateAgentLoopUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAgentLoopRequest),
+  });
+};
+
+export const getCreateAgentLoopMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAgentLoop>>,
+    TError,
+    { data: BodyType<CreateAgentLoopRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAgentLoop>>,
+  TError,
+  { data: BodyType<CreateAgentLoopRequest> },
+  TContext
+> => {
+  const mutationKey = ["createAgentLoop"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAgentLoop>>,
+    { data: BodyType<CreateAgentLoopRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAgentLoop(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAgentLoopMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAgentLoop>>
+>;
+export type CreateAgentLoopMutationBody = BodyType<CreateAgentLoopRequest>;
+export type CreateAgentLoopMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Run an autonomous agent to agent payment loop
+ */
+export const useCreateAgentLoop = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAgentLoop>>,
+    TError,
+    { data: BodyType<CreateAgentLoopRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAgentLoop>>,
+  TError,
+  { data: BodyType<CreateAgentLoopRequest> },
+  TContext
+> => {
+  return useMutation(getCreateAgentLoopMutationOptions(options));
 };
 
 /**
